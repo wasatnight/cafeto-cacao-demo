@@ -4,6 +4,8 @@ function enableMenu() {
   const tools = document.querySelector('[data-menu-tools]');
   if (!tools) return;
   const buttons = [...tools.querySelectorAll('[data-filter]')];
+  const filters = tools.querySelector('.filters');
+  const results = document.querySelector('.menu-groups');
   const input = tools.querySelector('input');
   const clear = tools.querySelector('.search-clear');
   const status = document.querySelector('[data-results]');
@@ -42,7 +44,13 @@ function enableMenu() {
     update();
   }
 
-  for (const button of buttons) button.addEventListener('click', () => select(button.dataset.filter));
+  for (const button of buttons) button.addEventListener('click', () => {
+    const pastResultsStart = filters.getBoundingClientRect().bottom > results.getBoundingClientRect().top;
+    select(button.dataset.filter);
+    if (pastResultsStart) {
+      (empty.hidden ? results : empty).scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  });
   document.querySelectorAll('[data-pick-filter]').forEach((link) => {
     link.addEventListener('click', () => select(link.dataset.pickFilter, true));
   });
